@@ -24,7 +24,7 @@ Raw samples: [verification.json](../reports/verification.json). Dataset: **7,462
 | Funnel    |         16.02 ms |         20.41 ms |
 | Retention |         21.87 ms |         26.45 ms |
 
-Method: 20 sequential requests per report, concurrency 1, after one excluded warm-up. Each request includes a server-side session lookup, project membership check and actual analytical queries. p95 uses the nearest-rank sample. This is a small, warm-cache local dataset; it does not establish production capacity, cold-cache latency, concurrent performance or ingestion throughput. The earlier proposal's five-million-event and 5,000-events-per-second targets have **not** been tested or claimed.
+Method: 20 sequential requests per report, concurrency 1, after one excluded warm-up. Each request includes a server-side session lookup, project membership check and actual analytical queries. p95 uses the nearest-rank sample. This is a small, warm-cache local dataset; it does not establish production capacity, cold-cache latency, concurrent performance or ingestion throughput.
 
 ## Reproduce
 

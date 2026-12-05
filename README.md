@@ -1,6 +1,25 @@
 # EventLens
 
-A product analytics SaaS MVP for understanding website and app usage. React + TypeScript, Express + TypeScript, PostgreSQL for accounts and projects, and ClickHouse for event analytics. No Kafka, Redis, paid services, or AI dependency.
+A multi-tenant product analytics platform for understanding how users interact with websites and applications. EventLens collects events through a lightweight JavaScript SDK and turns them into usage metrics, conversion funnels, and retention cohorts.
+
+[![CI](https://github.com/Naveen-Sharma92/EventLens/actions/workflows/ci.yml/badge.svg)](https://github.com/Naveen-Sharma92/EventLens/actions/workflows/ci.yml)
+
+## Tech stack
+
+| Layer                       | Technologies                                                   |
+| --------------------------- | -------------------------------------------------------------- |
+| Dashboard                   | React, TypeScript, Vite                                        |
+| API                         | Node.js, Express, TypeScript                                   |
+| Accounts and workspaces     | PostgreSQL                                                     |
+| Event storage and analytics | ClickHouse                                                     |
+| Tracking                    | JavaScript SDK with browser and ES module support              |
+| Testing and deployment      | Node.js test runner, Supertest, Docker Compose, GitHub Actions |
+
+## Performance
+
+On a local dataset of **7,462 events from 1,000 synthetic users**, the four analytics endpoints recorded **16.15–26.45 ms p95 HTTP latency**. Each report was measured with 20 sequential requests after one warm-up, including session lookup, project authorization, and ClickHouse queries.
+
+These results describe a small, warm-cache dataset at concurrency 1. See [benchmark methodology and raw results](docs/verification.md) for the environment, per-endpoint measurements, and reproduction steps.
 
 ## Run locally
 
@@ -26,7 +45,7 @@ npm run dev
 
 Open **http://localhost:5173**. If the Compose API/web containers were already running, stop them with `docker compose stop api web` first to free port 3001. The `.env.example` defaults match hot reload. Compose uses `COMPOSE_WEB_ORIGIN` (default `http://localhost:8080`) for its frontend separately.
 
-## Implemented
+## Features
 
 - Registration, login/logout, seven-day server-side sessions, salted scrypt passwords, HttpOnly SameSite cookies.
 - Multiple workspaces and projects per user. Project selection, origin allowlists, hashed ingestion keys and key rotation. Keys are shown once, at creation/rotation.
@@ -95,7 +114,7 @@ npm run benchmark
 
 The benchmark queries the newest accessible project, after one excluded warm-up per report, and records 20 sequential HTTP samples per report. It measures authentication/membership lookup plus actual ClickHouse work and HTTP overhead. Raw samples, p50/p95, row count, concurrency, machine details and time are saved to `reports/benchmark.json`. Override `PROJECT_ID`, `RUNS` (5–100), `API_URL`, `DEMO_EMAIL`, or `DEMO_PASSWORD` through your shell or `.env`. `USERS` (default 1,000) and `SEED` control the synthetic seeder. These are tools for measurement, not performance guarantees. A large seed can hit the deliberate collection limit; increase dataset size in stages.
 
-See [verification and measured results](docs/verification.md) for what actually ran. No target from the earlier project proposal is represented as an achieved benchmark.
+See [test coverage and measured results](docs/verification.md) for the verification record and benchmark methodology.
 
 ## Architecture and tenant boundary
 
@@ -111,7 +130,7 @@ The API checks PostgreSQL workspace membership before every project read/rotatio
 
 This is application-level tenant isolation using one database service account; it is not database-enforced row-level security. Do not expose either database to untrusted clients. Authentication endpoints have stricter rate limits; cookies require matching origins on browser writes, with SameSite protection. The API does not trust arbitrary forwarding headers. Its in-memory rate limiter is for a single API process. A multi-instance deployment needs shared rate limiting and an explicit trusted-proxy configuration.
 
-## Deployment scope
+## Deployment notes
 
 Compose is a reproducible local MVP deployment. Before public use: replace database passwords, configure HTTPS and `COOKIE_SECURE=true`, set `COMPOSE_WEB_ORIGIN` to the exact public origin, restrict database networking and add backups. The sample passwords are local development defaults. Browser cookies work best with a same-origin frontend/reverse proxy as supplied. Password recovery, email verification, workspace invitations/roles, billing, export/deletion workflows and operational monitoring are outside this MVP.
 
@@ -125,5 +144,3 @@ db/            Idempotent initial schemas
 scripts/       Synthetic seeder, smoke test, measured analytics benchmark
 .github/       Build/test/integration/benchmark workflow
 ```
-
-If GitHub write access is unavailable, this directory remains a complete local workspace. Keep existing remote work when publishing: fetch and inspect the target branch, then push a new branch rather than force-pushing. The repository URL is `https://github.com/Naveen-Sharma92/EventLens`.
