@@ -1,0 +1,15 @@
+{
+  "name": "@eventlens/sdk",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "browser.js",
+    "index.js",
+    "index.d.ts"
+  ],
+  "scripts": {
+    "test": "node --test test/sdk.test.js"
+  }
+}
