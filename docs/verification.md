@@ -4,7 +4,7 @@ Measured on 5 December 2026 using the local Docker Compose stack. These are obse
 
 - TypeScript API and React checks: passed.
 - Unit/HTTP contract tests: 11 passed (using persistence test doubles).
-- SDK tests: 4 passed.
+- SDK tests: 5 passed, including consent revocation while a request is in flight.
 - Production API/dashboard build: passed.
 - Compose configuration parsing: passed.
 - Real PostgreSQL + ClickHouse integration: passed. Checks exact ingestion counts, country/property filters, funnel counts `[3, 2, 1]`, D1/D7 retention, and cross-tenant access denial.

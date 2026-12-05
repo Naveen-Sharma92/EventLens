@@ -17,6 +17,7 @@
     };
     let consent = options.consent === true,
       userId = options.userId || null;
+    let consentEpoch = 0;
     let sessionId = uuid(),
       lastActivity = 0,
       queue = [],
@@ -74,6 +75,7 @@
       if (!consent || stopped || sending || !queue.length) return false;
       sending = true;
       const batch = queue.splice(0, 100);
+      const batchEpoch = consentEpoch;
       try {
         const response = await root.fetch(endpoint.href, {
           method: "POST",
@@ -85,13 +87,21 @@
         });
         if (!response.ok) {
           // Validation/auth failures are permanent. Retry throttling/server failures.
-          if (response.status === 429 || response.status >= 500)
+          if (
+            consent &&
+            !stopped &&
+            batchEpoch === consentEpoch &&
+            (response.status === 429 || response.status >= 500)
+          )
             queue.unshift(...batch);
           throw new Error("EventLens collection failed: " + response.status);
         }
         return true;
       } catch (err) {
         if (
+          consent &&
+          !stopped &&
+          batchEpoch === consentEpoch &&
           !(
             err instanceof Error &&
             err.message.startsWith("EventLens collection failed:")
@@ -140,6 +150,7 @@
         userId = id;
       },
       setConsent: (value) => {
+        if (consent !== (value === true)) consentEpoch++;
         consent = value === true;
         if (consent) identity();
         else queue = [];

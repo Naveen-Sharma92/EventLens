@@ -112,3 +112,27 @@ test("drops permanently invalid batches and isolates storage failures", async ()
   assert.equal(calls.length, 1);
   sdk.destroy();
 });
+
+test("revoking consent prevents an in-flight failure from restoring cleared events", async () => {
+  for (const networkFailure of [false, true]) {
+    let finish;
+    const { sdk, calls } = setup(
+      () =>
+        new Promise((resolve, reject) => {
+          finish = () =>
+            networkFailure
+              ? reject(new Error("offline"))
+              : resolve({ ok: false, status: 503 });
+        }),
+    );
+    sdk.track("before_revocation");
+    const pending = sdk.flush();
+    sdk.setConsent(false);
+    sdk.setConsent(true);
+    finish();
+    await pending;
+    assert.equal(await sdk.flush(), false);
+    assert.equal(calls.length, 1);
+    sdk.destroy();
+  }
+});
